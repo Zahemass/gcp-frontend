@@ -1,5 +1,6 @@
 import { api } from './api.service';
 import { DocumentMeta } from '../types/document.types';
+import { log } from 'console';
 
 console.info('📄 Using LIVE Document Service');
 
@@ -16,6 +17,8 @@ export const listDocuments = async (caseId?: string): Promise<DocumentMeta[]> =>
 
     // ✅ Fetch from backend
     const response = await api.get(`/documents/case/${caseId}`);
+    console.log(caseId);
+    
     console.log('📥 Raw response:', response.data);
 
     // ✅ Handle both array or single object responses
@@ -89,6 +92,7 @@ export const uploadDocument = async (file: File, caseId: string): Promise<Docume
  * Backend route: GET /api/v1/documents/:id/download
  */
 export const getDocumentUrl = async (id: string): Promise<string> => {
+  
   try {
     const response = await api.get(`/documents/${id}/download`);
     return response.data?.data?.url || response.data?.url || '';

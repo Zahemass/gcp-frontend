@@ -32,7 +32,9 @@ const App: React.FC = () => {
                   <Route path="/" element={<HomePage />} />
                   <Route path="/cases/:caseId" element={<CaseDetailPage />} />
                   <Route path="/search" element={<SearchPage />} />
-                  <Route path="/documents" element={<DocumentsPage />} />
+                 <Route path="/documents" element={<DocumentsPage />} />
+<Route path="/documents/:caseId" element={<DocumentsPage />} />
+
                   <Route path="/analysis" element={<AnalysisPage />} />
 
                   {/* ✅ Week 2 routes */}

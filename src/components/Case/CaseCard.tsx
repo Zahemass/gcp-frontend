@@ -13,10 +13,12 @@ const CaseCard: React.FC<{ caseItem: CaseSummary }> = ({ caseItem }) => {
         Case Number: {caseItem.case_number || 'N/A'}
       </p>
       <div className="d-flex justify-content-between align-items-center">
-        <Button onClick={() => navigate(`/case/${caseItem.id}`)}>
+        <Button onClick={() => navigate(`/documents/${caseItem.id}`)}>
           Open Folder
         </Button>
-        <Button variant="secondary" onClick={() => alert('Running analysis...')}>
+
+
+        <Button variant="secondary" onClick={() => navigate(`/analytics/${caseItem.id}`)}>
           Run Analysis
         </Button>
       </div>

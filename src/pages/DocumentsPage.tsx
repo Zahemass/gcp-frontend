@@ -1,5 +1,11 @@
-// src/pages/DocumentsPage.tsx
-import React, { useMemo, useRef, useState, useCallback } from 'react';
+import React, {
+  useMemo,
+  useRef,
+  useState,
+  useCallback,
+  useEffect,
+} from 'react';
+import { useParams } from 'react-router-dom';
 import DocumentUpload from '../components/Documents/DocumentUpload';
 import DocumentList from '../components/Documents/DocumentList';
 import DocumentViewer from '../components/Documents/DocumentViewer';
@@ -10,14 +16,22 @@ import EmptyState from '../components/shared/EmptyState';
 import { useCaseContext } from '../context/CaseContext';
 import { useDocuments } from '../hooks/useDocuments';
 
-// ✅ libs for export
+// ✅ Libraries for export
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 import htmlDocx from 'html-docx-js/dist/html-docx';
 
 const DocumentsPage: React.FC = () => {
+  // ✅ Get case ID from the route
+  const { caseId } = useParams<{ caseId?: string }>();
+
+  // ✅ Access global case context
   const { selectedCase, cases } = useCaseContext();
-  const activeCaseId = selectedCase?.id || cases[0]?.id;
+
+  // ✅ Determine active case: from route > context > first
+  const activeCaseId = caseId || selectedCase?.id || cases[0]?.id;
+
+  // ✅ Fetch documents for that case
   const { docs, loading, error, refresh } = useDocuments(activeCaseId);
   const [openId, setOpenId] = useState<string | null>(null);
 
@@ -26,13 +40,14 @@ const DocumentsPage: React.FC = () => {
   const [exportError, setExportError] = useState<string | null>(null);
   const exportRef = useRef<HTMLDivElement | null>(null);
 
+  // Upload modal state
   const [showCaseModal, setShowCaseModal] = useState(false);
   const [selectedCaseIdForUpload, setSelectedCaseIdForUpload] = useState<string | null>(null);
 
   const canExport = !loading && !error && (docs?.length ?? 0) > 0 && !exporting;
   const downloadName = 'CaseFlow_Documents';
 
-  // ---------------------- EXPORT PDF / WORD (unchanged) ------------------------
+  // ---------------------- EXPORT PDF ------------------------
   const handleExportPDF = useCallback(async () => {
     if (!exportRef.current) return;
     setExportError(null);
@@ -103,6 +118,7 @@ const DocumentsPage: React.FC = () => {
     }
   }, []);
 
+  // ---------------------- EXPORT WORD ------------------------
   const inlineStylesForWord = `
     <style>
       body { font-family: Arial, Helvetica, sans-serif; }
@@ -143,6 +159,7 @@ const DocumentsPage: React.FC = () => {
     }
   }, []);
 
+  // ---------------------- Header Actions ------------------------
   const headerActions = useMemo(
     () => (
       <div className="d-flex flex-wrap gap-2">
@@ -185,6 +202,12 @@ const DocumentsPage: React.FC = () => {
 
   return (
     <div className="container-fluid py-4">
+      {activeCaseId && (
+        <div className="alert alert-info mb-3">
+          Viewing documents for <strong>Case ID: {activeCaseId}</strong>
+        </div>
+      )}
+
       <div className="row g-4">
         {/* ------------------- Upload Section ------------------- */}
         <div className="col-12">
@@ -221,17 +244,21 @@ const DocumentsPage: React.FC = () => {
                     <button
                       key={c.id}
                       className={`btn w-100 mb-2 ${
-                        selectedCaseIdForUpload === c.id ? 'btn-primary' : 'btn-outline-primary'
+                        selectedCaseIdForUpload === c.id
+                          ? 'btn-primary'
+                          : 'btn-outline-primary'
                       }`}
                       onClick={() => setSelectedCaseIdForUpload(c.id ?? null)}
-
                     >
                       {c.title || `Case #${c.case_number}`}
                     </button>
                   ))}
                 </div>
                 <div className="modal-footer">
-                  <button className="btn btn-secondary" onClick={() => setShowCaseModal(false)}>
+                  <button
+                    className="btn btn-secondary"
+                    onClick={() => setShowCaseModal(false)}
+                  >
                     Cancel
                   </button>
                   <button
@@ -240,7 +267,6 @@ const DocumentsPage: React.FC = () => {
                     onClick={() => {
                       setShowCaseModal(false);
                       if (selectedCaseIdForUpload) {
-                        // Open DocumentUpload for selected case
                         const section = document.getElementById('upload-section');
                         section?.scrollIntoView({ behavior: 'smooth' });
                       }
@@ -279,7 +305,7 @@ const DocumentsPage: React.FC = () => {
         </div>
       </div>
 
-      {/* ✅ Actual Upload section, hidden until case selected */}
+      {/* ✅ Actual Upload section */}
       {selectedCaseIdForUpload && (
         <div id="upload-section" className="mt-4">
           <DocumentUpload caseId={selectedCaseIdForUpload} onUploaded={refresh} />
